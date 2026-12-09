@@ -11,6 +11,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+import java.util.Map;
 
 /** Expone CU06 y exige el permiso correspondiente en cada operación. */
 @RestController
@@ -59,5 +60,12 @@ public class ClienteController {
     @PreAuthorize("hasAuthority('CLIENTE_EDITAR')")
     public RespuestaCliente activar(@PathVariable Integer id, @AuthenticationPrincipal UsuarioAutenticado actor) {
         return new RespuestaCliente("Cliente activado correctamente", servicio.activar(id, actor));
+    }
+
+    // CU30: Verifica si el cliente necesita un re-corte (han pasado 20+ días desde su última cita atendida)
+    @GetMapping("/necesita-recorte")
+    @PreAuthorize("isAuthenticated()")
+    public Map<String, Object> necesitaRecorte(@AuthenticationPrincipal UsuarioAutenticado actor) {
+        return servicio.infoRecorte(actor.idUsuario());
     }
 }
