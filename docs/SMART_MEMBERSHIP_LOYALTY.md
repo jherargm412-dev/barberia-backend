@@ -1,4 +1,14 @@
-# House of Cut — Smart Membership y Smart Loyalty AI
+# House of Cut — CU32 y CU33
+
+
+## Identificación de casos de uso
+
+| Código | Nombre formal | Nombre comercial |
+|---|---|---|
+| CU32 | Gestionar membresías y créditos | Smart Membership |
+| CU33 | Gestionar fidelización personalizada con IA | Smart Loyalty AI |
+
+CU29 ya se utiliza para pagos con tarjeta. En la rama remota dev-eduardo, CU30 se usa para recordatorios de recorte y CU31 para calificaciones de barberos; por eso nuestros módulos se identifican como CU32 y CU33. CU32 y CU33 identifican los módulos nuevos; los números de migraciones Flyway son independientes de los números de casos de uso. La migración V34 conserva su nombre.
 
 ## Alcance y arquitectura auditada
 
@@ -200,10 +210,14 @@ Validación final: **300 pruebas ejecutadas, 0 fallos y 0 errores**, distribuida
 | git diff --check en ambos repositorios | Sin errores de espacios |
 | Generación real con proveedor IA | Pendiente de credenciales y modelo válidos |
 | Navegación manual completa en navegador | No ejecutada |
-| Merge / publicación | No realizados; cambios locales en feature/smart-membership-loyalty |
+| Merge / publicación | Código inicial publicado en dev-lucas; integración y despliegue pendientes. Ver REVISION_MERGE_Y_PENDIENTES_CU32_CU33.md |
 
 Se utilizó un clúster temporal en `.gradle/smart-pg`, puerto local 55432, usuario exclusivo de prueba, contraseña aleatoria fuera de Git y esquema cu_test. PostgreSQL se inició y detuvo en la misma ejecución de la suite; quedó detenido al finalizar. No se cambió la contraseña de PostgreSQL habitual ni se utilizó Neon para probar. El primer intento contra el PostgreSQL habitual falló por autenticación y no se contó como validación de comportamiento.
 
 Por las restricciones de escritura de las cachés globales se usó una caché Gradle dentro de .gradle y se reutilizaron en lectura las dependencias ya instaladas del frontend original. La comprobación TypeScript y el build emplearon configuraciones temporales para resolver esas mismas dependencias desde el worktree. No se logró completar npm ci offline por falta de paquetes en caché; no se modificaron package.json ni package-lock.json. Para una instalación nueva, ejecutar npm ci con acceso al registro y luego los comandos normales del proyecto.
 
 Informe HTML de la última suite: `C:/Users/HP/Desktop/PROYECTOS/barberia-backend/build/reports/tests/test/index.html`. Resultados JUnit: `build/test-results/test/`. Evidencia de la ejecución: `.gradle/smart-full-test-output.log` (archivos generados, fuera de Git).
+
+## Advertencia de integración con dev-eduardo
+
+Revisión de GitHub: dev-eduardo contiene `src/main/resources/db/migration/V34__cu31_calificaciones.sql`, mientras esta rama contiene `V34__smart_membership_loyalty.sql`. Flyway no admite dos migraciones con la misma versión al integrarlas. Antes del merge hay que verificar qué migraciones ya se aplicaron en cada entorno y coordinar una versión libre para la que aún no se haya aplicado; no renombrar una migración aplicada sin un plan de compatibilidad. Asignar CU32/CU33 no resuelve este conflicto de versiones de base de datos.
