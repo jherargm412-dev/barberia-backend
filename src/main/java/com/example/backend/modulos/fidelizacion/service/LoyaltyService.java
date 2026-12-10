@@ -15,14 +15,30 @@ import java.util.*;
 @Service
 @Transactional(readOnly=true)
 public class LoyaltyService {
-    private final JdbcTemplate db;
+      private final JdbcTemplate db;
     private final MembresiaService membresias;
-    private final String apiKey,model;
-    public LoyaltyService(JdbcTemplate db,MembresiaService membresias,
-            @Value("${loyalty.ai.key:}") String apiKey,@Value("${loyalty.ai.model:}") String model) {
-        this.db=db; this.membresias=membresias; this.apiKey=apiKey; this.model=model;
+    private final String apiKey, model, apiUrl;
+
+    public LoyaltyService(
+            JdbcTemplate db,
+            MembresiaService membresias,
+            @Value("${loyalty.ai.key:}") String apiKey,
+            @Value("${loyalty.ai.model:}") String model,
+            @Value("${loyalty.ai.url}") String apiUrl) {
+
+        this.db = db;
+        this.membresias = membresias;
+        this.apiKey = apiKey;
+        this.model = model;
+        this.apiUrl = apiUrl;
     }
-    public boolean iaDisponible() { return !apiKey.isBlank() && !model.isBlank(); }
+
+    public boolean iaDisponible() {
+        return !apiKey.isBlank()
+            && !model.isBlank()
+            && !apiUrl.isBlank();
+    }
+
     public List<Map<String,Object>> clientes() {
         return db.queryForList("""
           select c.id_cliente,c.nombre,c.telefono,count(r.id_reserva) visitas,max(r.fecha) ultima_visita,
@@ -78,10 +94,42 @@ public class LoyaltyService {
             var factory=new JdkClientHttpRequestFactory(HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(8)).build());
             factory.setReadTimeout(Duration.ofSeconds(25));
             try {
-                Map<?,?> body=RestClient.builder().requestFactory(factory).build().post().uri("https://api.openai.com/v1/chat/completions")
-                        .header("Authorization","Bearer "+apiKey).body(Map.of("model",model,"store",false,"max_completion_tokens",600,
-                                "messages",List.of(Map.of("role","system","content","Eres asesor comercial de House of Cut. Redacta un mensaje WhatsApp en español, máximo 80 palabras. Invita a reservar y explica si conviene consultar membresías según la frecuencia. No inventes servicios, descuentos, precios, disponibilidad ni garantías. No incluyas datos personales ni afirmes que una reserva existe. Termina indicando que puede dejar de recibir mensajes. Devuelve solo el texto."),Map.of("role","user","content",datos))))
-                        .retrieve().body(Map.class);
+                Map<String, Object> payload = new LinkedHashMap<>();
+
+payload.put("model", model);
+payload.put("max_completion_tokens", 600);
+
+payload.put("messages", List.of(
+    Map.of(
+        "role", "system",
+        "content", "Eres asesor comercial de House of Cut. "
+            + "Redacta un mensaje WhatsApp en español, máximo 80 palabras. "
+            + "Invita a reservar y explica si conviene consultar membresías según la frecuencia. "
+            + "No inventes servicios, descuentos, precios, disponibilidad ni garantías. "
+            + "No incluyas datos personales ni afirmes que una reserva existe. "
+            + "Termina indicando que puede dejar de recibir mensajes. "
+            + "Devuelve solo el texto."
+    ),
+    Map.of(
+        "role", "user",
+        "content", datos
+    )
+));
+
+if ("api.openai.com".equalsIgnoreCase(
+        java.net.URI.create(apiUrl).getHost())) {
+    payload.put("store", false);
+}
+
+Map<?, ?> body = RestClient.builder()
+        .requestFactory(factory)
+        .build()
+        .post()
+        .uri(apiUrl)
+        .header("Authorization", "Bearer " + apiKey)
+        .body(payload)
+        .retrieve()
+        .body(Map.class);
                 if(body==null) throw new IllegalStateException();
                 var choices=(List<?>)body.get("choices"); var choice=(Map<?,?>)choices.getFirst();
                 mensaje=(String)((Map<?,?>)choice.get("message")).get("content");
