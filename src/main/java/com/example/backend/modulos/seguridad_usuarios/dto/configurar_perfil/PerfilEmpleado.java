@@ -6,6 +6,7 @@ import java.time.LocalTime;
 
 /** CU04 paso 1: información laboral del empleado, solo lectura (la gestiona el Administrador). */
 public record PerfilEmpleado(
+        Integer idEmpleado,
         String especialidad,
         TipoContrato tipoContrato,
         String turno,

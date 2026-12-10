@@ -67,6 +67,8 @@ public class SecurityConfig {
                                 "/api/v1/publico/citas/*").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/publico/citas", "/api/v1/publico/citas/*/anticipo/tarjeta",
                                 "/api/v1/publico/citas/*/anticipo/tarjeta/*/confirmacion").permitAll()
+                        // CU31: solo las proyecciones publicas de calificaciones.
+                        .requestMatchers(HttpMethod.GET, "/api/v1/calificaciones/promedio/*", "/api/v1/calificaciones/opiniones/*").permitAll()
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .anyRequest().authenticated())
                 .addFilterBefore(filtroJwt, UsernamePasswordAuthenticationFilter.class);

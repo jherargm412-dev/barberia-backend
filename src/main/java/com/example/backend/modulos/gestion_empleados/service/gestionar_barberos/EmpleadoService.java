@@ -285,7 +285,8 @@ public class EmpleadoService {
         List<String> quitados = new ArrayList<>();
         for (EmpleadoServicio r : relaciones) {
             boolean debeEstar = pedidos.contains(r.getServicio().getIdServicio());
-            if (debeEstar && !r.estaHabilitado()) {
+            if (debeEstar && !r.estaHabilitado()
+            ) {
                 r.setEstado(EstadoEmpleadoServicio.HABILITADO);
                 agregados.add(r.getServicio().getNombre());
             } else if (!debeEstar && r.estaHabilitado()) {

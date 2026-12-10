@@ -149,7 +149,7 @@ public class PerfilService {
 
     private static PerfilEmpleado aPerfilEmpleado(Empleado e) {
         Turno t = e.getTurno();
-        return new PerfilEmpleado(e.getEspecialidad(), e.getTipoContrato(),
+        return new PerfilEmpleado(e.getIdEmpleado(),e.getEspecialidad(), e.getTipoContrato(),
                 t == null ? null : t.getNombre(),
                 t == null ? null : t.getHoraEntrada(),
                 t == null ? null : t.getHoraSalida());

@@ -9,6 +9,8 @@ import com.example.backend.modulos.seguridad_usuarios.audit.BitacoraService;
 import com.example.backend.modulos.seguridad_usuarios.entity.Cliente;
 import com.example.backend.modulos.seguridad_usuarios.repository.ClienteRepository;
 import com.example.backend.modulos.seguridad_usuarios.repository.UsuarioRepository;
+import com.example.backend.modulos.servicios_reservas.entity.Reserva;
+import com.example.backend.modulos.servicios_reservas.repository.ReservaRepository;
 import com.example.backend.security.UsuarioAutenticado;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
@@ -17,7 +19,10 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.LinkedHashMap;
+import java.util.List; // 👈 IMPORT AGREGADO
 import java.util.Map;
 import java.util.Objects;
 
@@ -28,6 +33,7 @@ public class ClienteService {
     private final ClienteRepository clientes;
     private final UsuarioRepository usuarios;
     private final BitacoraService bitacora;
+    private final ReservaRepository reservaRepository;
 
     /** Filtra por nombre o teléfono y, opcionalmente, por estado. */
     @Transactional(readOnly = true)
@@ -144,5 +150,33 @@ public class ClienteService {
         datos.put("telefono", cliente.getTelefono());
         datos.put("activo", cliente.isActivo());
         return datos;
+    }
+
+    // CU30: Verifica si el cliente necesita un re-corte
+        public Map<String, Object> infoRecorte(Integer idUsuario) {
+        return clientes.findByUsuario_IdUsuario(idUsuario)
+                .map(cliente -> {
+                    List<Reserva> reservas = reservaRepository.ultimasReservasAtendidasPorCliente(
+                            cliente.getIdCliente(), PageRequest.of(0, 1));
+                    if (reservas.isEmpty()) {
+                        Map<String, Object> result = new LinkedHashMap<>();
+                        result.put("necesita", false);
+                        result.put("diasRestantes", 0);
+                        return result;
+                    }
+                    Reserva ultima = reservas.get(0);
+                    long dias = ChronoUnit.DAYS.between(ultima.getFecha(), LocalDate.now(java.time.ZoneId.of("America/La_Paz")));
+                    long diasRestantes = Math.max(0, 20 - dias);
+                    Map<String, Object> result = new LinkedHashMap<>();
+                    result.put("necesita", dias >= 20);
+                    result.put("diasRestantes", diasRestantes);
+                    return result;
+                })
+                .orElseGet(() -> {
+                    Map<String, Object> result = new LinkedHashMap<>();
+                    result.put("necesita", false);
+                    result.put("diasRestantes", 0);
+                    return result;
+                });
     }
 }

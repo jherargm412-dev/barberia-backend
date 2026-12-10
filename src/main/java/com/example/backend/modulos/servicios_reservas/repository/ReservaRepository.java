@@ -141,4 +141,17 @@ public interface ReservaRepository extends JpaRepository<Reserva, Integer>, JpaS
     /** CU12 "Mis citas": las citas del cliente, de la más próxima a la más lejana (las pasadas al final). */
     @EntityGraph(attributePaths = {"cliente", "servicio", "empleado", "empleado.usuario"})
     List<Reserva> findByCliente_IdClienteOrderByFechaDescHoraInicioDesc(Integer idCliente);
+
+        /**
+     * CU30: Busca la última reserva ATENDIDA de cada cliente.
+     * Sirve para la tarea programada que envía los correos de re-corte.
+     */
+    @Query("""
+            SELECT r FROM Reserva r
+            WHERE r.estado = 'ATENDIDA'
+              AND r.fecha = (SELECT MAX(r2.fecha) FROM Reserva r2 WHERE r2.cliente.idCliente = r.cliente.idCliente AND r2.estado = 'ATENDIDA')
+            """)
+    List<Reserva> ultimasReservasAtendidas();
+    @Query("SELECT r FROM Reserva r WHERE r.cliente.idCliente = :idCliente AND r.estado = 'ATENDIDA' ORDER BY r.fecha DESC, r.horaInicio DESC")
+    List<Reserva> ultimasReservasAtendidasPorCliente(@Param("idCliente") Integer idCliente, Pageable pageable);
 }
