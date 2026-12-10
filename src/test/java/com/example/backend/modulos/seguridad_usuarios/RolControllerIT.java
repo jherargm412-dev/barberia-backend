@@ -248,7 +248,7 @@ class RolControllerIT extends IntegracionBaseTest {
         assertThat(bitacoraRepository.findByAccionOrderByIdBitacoraDesc("ROL_DESACTIVAR").getFirst().getDetalle())
                 .isEqualTo("Desactivación del rol 'Recepcionista' (1 usuarios afectados)");
         // Las filas de rol_permiso se conservan.
-        assertThat(rolRepository.findById(id).map(Rol::getPermisos).orElseThrow()).hasSize(23); // 21 anteriores + membresías y fidelización (V34).
+        assertThat(rolRepository.findById(id).map(Rol::getPermisos).orElseThrow()).hasSize(23); // 21 anteriores + membresías y fidelización (V35).
 
         mockMvc.perform(conToken(get("/api/v1/clientes"), recep)).andExpect(status().isForbidden());
         mockMvc.perform(conToken(get(URL).param("activo", "true"), admin))

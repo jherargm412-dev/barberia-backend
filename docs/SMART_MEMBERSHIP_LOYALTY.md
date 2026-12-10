@@ -8,7 +8,7 @@
 | CU32 | Gestionar membresías y créditos | Smart Membership |
 | CU33 | Gestionar fidelización personalizada con IA | Smart Loyalty AI |
 
-CU29 ya se utiliza para pagos con tarjeta. En la rama remota dev-eduardo, CU30 se usa para recordatorios de recorte y CU31 para calificaciones de barberos; por eso nuestros módulos se identifican como CU32 y CU33. CU32 y CU33 identifican los módulos nuevos; los números de migraciones Flyway son independientes de los números de casos de uso. La migración V34 conserva su nombre.
+CU29 ya se utiliza para pagos con tarjeta. En la rama remota dev-eduardo, CU30 se usa para recordatorios de recorte y CU31 para calificaciones de barberos; por eso nuestros módulos se identifican como CU32 y CU33. CU32 y CU33 identifican los módulos nuevos; los números de migraciones Flyway son independientes de los números de casos de uso. La migración V35 conserva su nombre.
 
 ## Alcance y arquitectura auditada
 
@@ -42,7 +42,7 @@ Infraestructura previamente revisada: frontend y API en Render, PostgreSQL en Ne
 | `/membresias` | Planes, adquisición, activación/renovación en caja, contratos, monedero, canje, historial y consentimiento propio | MEMBRESIA_USAR o MEMBRESIA_GESTIONAR |
 | `/fidelizacion` | Segmentos, perfil, preferencias, recomendaciones, vencimientos, borradores y seguimiento | FIDELIZACION_GESTIONAR |
 
-La navegación nueva aparece en **House of Cut Club**. Después de aplicar V34, recargar la página o iniciar sesión otra vez para actualizar el menú de permisos. Los permisos de API se comprueban de nuevo en el servidor; ocultar una opción no es la protección de seguridad.
+La navegación nueva aparece en **House of Cut Club**. Después de aplicar V35, recargar la página o iniciar sesión otra vez para actualizar el menú de permisos. Los permisos de API se comprueban de nuevo en el servidor; ocultar una opción no es la protección de seguridad.
 
 ## Mapa de archivos y métodos
 
@@ -53,7 +53,7 @@ Raíz backend: `C:/Users/HP/Desktop/PROYECTOS/barberia-backend/`.
 | `src/main/java/com/example/backend/modulos/fidelizacion/controller/SmartController.java` | Endpoints REST y `@PreAuthorize`; portal, crear, editar, disponibilidad, solicitar, activar, renovar, cancelar, canjear, movimientos, consentimiento, dashboard, perfil, mensaje, resultado |
 | `src/main/java/com/example/backend/modulos/fidelizacion/service/MembresiaService.java` | Planes y transacciones: guardarPlan, disponibilidadPlan, solicitar, cobrar, canjear, cancelar, movimientos, portal; comprobarCliente y clientePropio protegen propiedad; guardarContacto vuelve a comprobar consentimiento al guardar |
 | `src/main/java/com/example/backend/modulos/fidelizacion/service/LoyaltyService.java` | clientes, perfil, consentimientoPropio, consentido, generar, dashboard, resultado, iaDisponible; análisis real y llamada al proveedor |
-| `src/main/resources/db/migration/V34__smart_membership_loyalty.sql` | Tablas, FK, restricciones, índices, permisos y triggers; smart_cancelacion, smart_evitar_doble_cobro |
+| `src/main/resources/db/migration/V35__smart_membership_loyalty.sql` | Tablas, FK, restricciones, índices, permisos y triggers; smart_cancelacion, smart_evitar_doble_cobro |
 | `src/main/java/com/example/backend/modulos/servicios_reservas/entity/Reserva.java` | Campo de lectura cubiertaMembresia mediante Formula; conserva anticipoPagado con su significado monetario original |
 | `src/main/java/com/example/backend/modulos/servicios_reservas/repository/ReservaRepository.java` | finCoberturaMembresia consulta el vencimiento del contrato que cubrió la cita |
 | `src/main/java/com/example/backend/modulos/servicios_reservas/service/gestionar_citas/ReservaService.java` | reprogramar impide mover una cita cubierta fuera de la vigencia de su membresía |
@@ -148,7 +148,7 @@ No se duplican clientes, servicios, usuarios, reservas ni cajas. El trigger de c
 
 ## Configuración y puesta en marcha
 
-Antes de desplegar, realizar copia de seguridad y validar V34 en una base de prueba. Spring/Flyway aplica la migración al iniciar el backend actualizado. Desplegar después el frontend de la misma rama. No ejecutar migraciones manuales además de Flyway ni volver a main sin considerar la compatibilidad del esquema.
+Antes de desplegar, realizar copia de seguridad y validar V35 en una base de prueba. Spring/Flyway aplica la migración al iniciar el backend actualizado. Desplegar después el frontend de la misma rama. No ejecutar migraciones manuales además de Flyway ni volver a main sin considerar la compatibilidad del esquema.
 
 Variables nuevas, solo backend:
 
@@ -197,12 +197,12 @@ Los tests de integración existentes limpian el esquema cu_test con Flyway: nunc
 
 ## Estado de validación
 
-Validación final: **300 pruebas ejecutadas, 0 fallos y 0 errores**, distribuidas en 41 clases/suites. Incluye 8 pruebas SmartControllerIT y 6 SmartRulesTest. La suite completa validó también los módulos existentes. Las cuatro expectativas antiguas de permisos se actualizaron a los códigos y cantidades de V34, conservando las comprobaciones de autorización.
+Validación final: **300 pruebas ejecutadas, 0 fallos y 0 errores**, distribuidas en 41 clases/suites. Incluye 8 pruebas SmartControllerIT y 6 SmartRulesTest. La suite completa validó también los módulos existentes. Las cuatro expectativas antiguas de permisos se actualizaron a los códigos y cantidades de V35, conservando las comprobaciones de autorización.
 
 | Verificación | Resultado |
 |---|---|
 | Compilación Java 21 y compilación de pruebas | Correctas |
-| Migración Flyway hasta V34, PostgreSQL 17 temporal | Correcta |
+| Migración Flyway hasta V35, PostgreSQL 17 temporal | Correcta |
 | Suite completa Gradle/JUnit | 300 pruebas, todas aprobadas |
 | TypeScript del frontend | Sin errores |
 | ESLint de los 6 archivos TypeScript/TSX modificados | Sin errores ni advertencias |
@@ -218,6 +218,21 @@ Por las restricciones de escritura de las cachés globales se usó una caché Gr
 
 Informe HTML de la última suite: `C:/Users/HP/Desktop/PROYECTOS/barberia-backend/build/reports/tests/test/index.html`. Resultados JUnit: `build/test-results/test/`. Evidencia de la ejecución: `.gradle/smart-full-test-output.log` (archivos generados, fuera de Git).
 
-## Advertencia de integración con dev-eduardo
+## Integración de migraciones con dev-eduardo
 
-Revisión de GitHub: dev-eduardo contiene `src/main/resources/db/migration/V34__cu31_calificaciones.sql`, mientras esta rama contiene `V34__smart_membership_loyalty.sql`. Flyway no admite dos migraciones con la misma versión al integrarlas. Antes del merge hay que verificar qué migraciones ya se aplicaron en cada entorno y coordinar una versión libre para la que aún no se haya aplicado; no renombrar una migración aplicada sin un plan de compatibilidad. Asignar CU32/CU33 no resuelve este conflicto de versiones de base de datos.
+Comprobación de solo lectura en Neon, proyecto houseofcut-repechaje, rama production, base barber: sin filas para versiones 34/35; última versión exitosa 33 (32 migraciones). No se modificó la base.
+
+Nuestra migración se renombró a `V35__smart_membership_loyalty.sql` sin cambiar sus bytes SQL. Eduardo conserva `V34__cu31_calificaciones.sql`. El cambio elimina la duplicidad de versiones al integrar ambas ramas; los conflictos de código identificados en el reporte siguen pendientes.
+
+Si otro entorno ya había aplicado la antigua V34 de membresías, revisar su historial antes de actualizarlo. Las pruebas temporales se recrean con Flyway; no se borró ni reparó ningún historial de producción.
+
+
+### Validación del cambio V35
+
+- Neon, rama production y base barber: consulta de solo lectura sin versiones 34/35; última versión exitosa 33. No se modificó el esquema ni el historial de Neon.
+- El archivo pasó de V34__smart_membership_loyalty.sql a V35__smart_membership_loyalty.sql; su SQL permanece idéntico al commit anterior.
+- Suite completa de nuestra rama con V35: 300 pruebas, cero fallos y errores. Evidencia: .gradle/v35-tests.log y .gradle/v35-suite-summary.json.
+- Comprobación adicional con la V34 de calificaciones descargada de dev-eduardo, agregada solo a los recursos temporales de prueba: 8 pruebas SmartControllerIT aprobadas. El historial temporal confirmó 34/cu31 calificaciones y luego 35/smart membership loyalty, ambas exitosas. Esto valida la coexistencia de esas migraciones, no el merge completo del código de Eduardo.
+- El último HTML de pruebas corresponde a esta comprobación adicional de 8 pruebas; el resultado de las 300 queda en el log y resumen indicados.
+
+**Orden de integración y despliegue:** integrar la V34 de Eduardo antes de desplegar nuestra V35, o desplegar ambas juntas. No desplegar V35 sola y añadir V34 después sin revisar el historial, pues Flyway normalmente rechaza una migración pendiente con versión inferior a la ya aplicada. No se habilitó out-of-order ni se ejecutó repair. Los otros conflictos de código documentados siguen pendientes.

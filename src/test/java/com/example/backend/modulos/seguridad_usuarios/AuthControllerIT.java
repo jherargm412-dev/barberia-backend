@@ -39,7 +39,7 @@ class AuthControllerIT extends IntegracionBaseTest {
         assertThat(usuario.get("correo").asString()).isEqualTo(ADMIN_CORREO);
         assertThat(usuario.get("roles")).hasSize(1);
         assertThat(usuario.get("roles").get(0).asString()).isEqualTo("Administrador");
-        assertThat(usuario.get("permisos")).hasSize(38); // 35 anteriores + 3 permisos Smart (V34).
+        assertThat(usuario.get("permisos")).hasSize(38); // 35 anteriores + 3 permisos Smart (V35).
         assertThat(usuario.get("permisos").toString()).contains("MEMBRESIA_GESTIONAR", "MEMBRESIA_USAR", "FIDELIZACION_GESTIONAR");
 
         assertThat(bitacoraRepository.countByAccion("INICIO_SESION")).isEqualTo(antes + 1);

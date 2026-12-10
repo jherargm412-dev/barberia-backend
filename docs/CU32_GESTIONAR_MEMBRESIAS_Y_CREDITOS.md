@@ -18,4 +18,4 @@ Configurar plan → solicitar membresía → registrar pago recibido y activar �
 
 Consultar el mapa técnico compartido: [CU32 y CU33](SMART_MEMBERSHIP_LOYALTY.md). Incluye endpoints, archivos, tablas, transacciones, errores, pruebas y límites reales del MVP.
 
-No se modifican las rutas API ni la migración V34 al asignar el código del caso de uso.
+No se modifican las rutas API ni la migración V35 al asignar el código del caso de uso.

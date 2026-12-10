@@ -24,7 +24,7 @@ SecurityConfig y LoginPage no fueron modificados por los nuevos CU32/CU33. Los c
 
 En application.properties la mezcla textual es automática, pero Eduardo cambia spring.jpa.hibernate.ddl-auto a update; nuestra rama utiliza validate. Con Flyway como gestor de esquema, mantener una política explícita de migraciones y revisar ese cambio en lugar de aceptar silenciosamente una modificación automática del esquema.
 
-## Colisión confirmada de Flyway
+## Colisión detectada de Flyway (revisión inicial)
 
 - Nuestra rama: src/main/resources/db/migration/V34__smart_membership_loyalty.sql.
 - dev-eduardo: src/main/resources/db/migration/V34__cu31_calificaciones.sql.
@@ -69,3 +69,20 @@ Límites del MVP que deben explicarse:
 - Sin atenciones históricas reales no hay preferencias suficientes. No presentar datos inventados como análisis real.
 
 No es necesario añadir todas las ampliaciones comerciales para demostrar el MVP, pero hay que declarar sus límites. La prueba real de IA y el recorrido manual son las verificaciones más urgentes.
+
+## Resolución de la numeración de migraciones
+
+Se verificó directamente en Neon, rama production, base barber: la consulta de versiones 34/35 devolvió cero filas y la última versión exitosa es 33 (orden 32). Con esa evidencia se renombró nuestra V34 de membresías a `V35__smart_membership_loyalty.sql`, sin modificar el SQL. La V34 de calificaciones de Eduardo permanece intacta. No se ejecutaron cambios de esquema ni reparaciones en Neon.
+
+La colisión de versiones queda resuelta en el cambio preparado. Aún deben resolverse los tres conflictos de código con dev-eduardo, probar la integración completa y realizar el despliegue. Las secciones anteriores registran el diagnóstico previo al renombrado.
+
+
+### Validación del cambio V35
+
+- Neon, rama production y base barber: consulta de solo lectura sin versiones 34/35; última versión exitosa 33. No se modificó el esquema ni el historial de Neon.
+- El archivo pasó de V34__smart_membership_loyalty.sql a V35__smart_membership_loyalty.sql; su SQL permanece idéntico al commit anterior.
+- Suite completa de nuestra rama con V35: 300 pruebas, cero fallos y errores. Evidencia: .gradle/v35-tests.log y .gradle/v35-suite-summary.json.
+- Comprobación adicional con la V34 de calificaciones descargada de dev-eduardo, agregada solo a los recursos temporales de prueba: 8 pruebas SmartControllerIT aprobadas. El historial temporal confirmó 34/cu31 calificaciones y luego 35/smart membership loyalty, ambas exitosas. Esto valida la coexistencia de esas migraciones, no el merge completo del código de Eduardo.
+- El último HTML de pruebas corresponde a esta comprobación adicional de 8 pruebas; el resultado de las 300 queda en el log y resumen indicados.
+
+**Orden de integración y despliegue:** integrar la V34 de Eduardo antes de desplegar nuestra V35, o desplegar ambas juntas. No desplegar V35 sola y añadir V34 después sin revisar el historial, pues Flyway normalmente rechaza una migración pendiente con versión inferior a la ya aplicada. No se habilitó out-of-order ni se ejecutó repair. Los otros conflictos de código documentados siguen pendientes.
