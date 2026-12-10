@@ -207,6 +207,9 @@ public class PagoAnticipoService {
     Reserva reservaPorCobrar(Integer idReserva, boolean bloquear) {
         Reserva reserva = (bloquear ? reservaRepository.bloquear(idReserva) : reservaRepository.findById(idReserva))
                 .orElseThrow(() -> new RecursoNoEncontradoException("Cita no encontrada: " + idReserva));
+        if (reserva.isCubiertaMembresia()) {
+            throw new ValidacionNegocioException("La reserva está cubierta por créditos de membresía");
+        }
         if (pagoAnticipoRepository.findByReserva_IdReserva(idReserva).isPresent()) {
             throw new ValidacionNegocioException(MSG_YA_PAGADO);
         }

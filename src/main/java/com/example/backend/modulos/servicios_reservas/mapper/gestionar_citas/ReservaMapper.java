@@ -28,7 +28,8 @@ public class ReservaMapper {
                 r.getCanal(), r.getEstado(), r.getMontoAnticipo(), r.isAnticipoPagado(), pagarAntesDe(r),
                 new ReservaResponse.ClienteCita(c.getIdCliente(), c.getNombre(), c.getTelefono()),
                 new ReservaResponse.ServicioCita(s.getIdServicio(), s.getNombre(), s.getPrecio()),
-                e == null ? null : new ReservaResponse.BarberoCita(e.getIdEmpleado(), e.getUsuario().getNombre()));
+                e == null ? null : new ReservaResponse.BarberoCita(e.getIdEmpleado(), e.getUsuario().getNombre()),
+                r.isCubiertaMembresia());
     }
 
     /** Solo una cita web pendiente y sin pagar tiene hora límite para pagar (null en las demás). */

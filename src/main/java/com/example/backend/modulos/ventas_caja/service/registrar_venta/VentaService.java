@@ -458,6 +458,9 @@ public class VentaService {
     }
 
     private void validarCitaDisponible(Reserva reserva) {
+        if (reserva.isCubiertaMembresia()) {
+            throw new ValidacionNegocioException("La reserva está cubierta por créditos de membresía. No corresponde cobrarla otra vez");
+        }
         if (!Reserva.PENDIENTE.equals(reserva.getEstado())
                 && !Reserva.CONFIRMADA.equals(reserva.getEstado())) {
             throw new ValidacionNegocioException(MSG_CITA_NO_DISPONIBLE);
