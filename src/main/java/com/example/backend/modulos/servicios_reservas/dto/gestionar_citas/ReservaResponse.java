@@ -18,7 +18,8 @@ public record ReservaResponse(Integer idReserva, LocalDate fecha,
                               String canal, String estado, BigDecimal montoAnticipo,
                               boolean anticipoPagado,
                               @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm") LocalDateTime pagarAntesDe,
-                              ClienteCita cliente, ServicioCita servicio, BarberoCita barbero) {
+                              ClienteCita cliente, ServicioCita servicio, BarberoCita barbero,
+                              boolean cubiertaMembresia) {
 
     public record ClienteCita(Integer idCliente, String nombre, String telefono) {
     }

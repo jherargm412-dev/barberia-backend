@@ -237,6 +237,13 @@ public class ReservaService {
         vacios.siFalta("horaFin", peticion.horaFin());
         vacios.lanzarSiHay(MSG_CAMPOS_VACIOS);
 
+        if (reserva.isCubiertaMembresia()) {
+            LocalDate limite = reservaRepository.finCoberturaMembresia(id)
+                    .orElseThrow(() -> new ConflictoException("No se encontró la cobertura de membresía"));
+            if (peticion.fecha().isAfter(limite)) {
+                throw new ConflictoException("La nueva fecha supera el vencimiento de la membresía que cubre la cita");
+            }
+        }
         boolean sinCambios = reserva.getEmpleado() != null
                 && reserva.getEmpleado().getIdEmpleado().equals(peticion.empleadoId())
                 && reserva.getFecha().equals(peticion.fecha())

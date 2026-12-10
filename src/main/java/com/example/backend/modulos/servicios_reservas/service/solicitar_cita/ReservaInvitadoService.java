@@ -109,7 +109,7 @@ public class ReservaInvitadoService {
         ReservaResponse.ClienteCita oculto = c == null ? null
                 : new ReservaResponse.ClienteCita(null, iniciales(c.nombre()), ultimosDigitos(c.telefono()));
         return new ReservaResponse(r.idReserva(), r.fecha(), r.horaInicio(), r.horaFin(), r.canal(), r.estado(),
-                r.montoAnticipo(), r.anticipoPagado(), r.pagarAntesDe(), oculto, r.servicio(), r.barbero());
+                r.montoAnticipo(), r.anticipoPagado(), r.pagarAntesDe(), oculto, r.servicio(), r.barbero(), r.cubiertaMembresia());
     }
 
     /** "Ana María Rojas" → "A. M. R." */

@@ -18,6 +18,9 @@ import java.util.Optional;
 
 public interface ReservaRepository extends JpaRepository<Reserva, Integer>, JpaSpecificationExecutor<Reserva> {
 
+    @Query(value = "select m.vencimiento from membresia m join movimiento_credito mc on mc.membresia_id=m.id where mc.reserva_id=:reservaId and mc.tipo='CANJE'", nativeQuery = true)
+    Optional<LocalDate> finCoberturaMembresia(@Param("reservaId") Integer reservaId);
+
     /** Agenda de CU11: cliente, servicio y barbero en la misma consulta, en vez de una extra por fila (N+1). */
     @Override
     @EntityGraph(attributePaths = {"cliente", "servicio", "empleado", "empleado.usuario"})

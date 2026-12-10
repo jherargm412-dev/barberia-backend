@@ -90,6 +90,10 @@ public class Reserva {
     @Formula("(select count(*) > 0 from pago_anticipo p where p.reserva_id = id_reserva)")
     private boolean anticipoPagado;
 
+    /** Cobertura real por monedero; nunca se representa como un pago monetario. */
+    @Formula("(select count(*) > 0 from movimiento_credito mc where mc.reserva_id = id_reserva and mc.tipo = 'CANJE')")
+    private boolean cubiertaMembresia;
+
     /** Cuándo se registró la cita (hora de Bolivia). Sirve para vencer las citas web sin pagar (CU15). */
     @Column(name = "fecha_registro", nullable = false, updatable = false)
     private LocalDateTime fechaRegistro;
