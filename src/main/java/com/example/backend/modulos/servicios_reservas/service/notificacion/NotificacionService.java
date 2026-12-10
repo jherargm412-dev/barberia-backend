@@ -29,7 +29,7 @@ public class NotificacionService {
 
         for (Reserva reserva : ultimasReservas) {
             long dias = ChronoUnit.DAYS.between(reserva.getFecha(), hoy);
-            
+
             // Si han pasado 20 días o más, registramos en consola (o podrías guardar en bitácora)
             if (dias >= 20) {
                 System.out.println("Cliente " + reserva.getCliente().getNombre() + " necesita re-corte. Han pasado " + dias + " días.");

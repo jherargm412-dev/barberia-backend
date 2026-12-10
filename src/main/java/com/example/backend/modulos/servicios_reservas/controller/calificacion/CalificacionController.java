@@ -22,7 +22,7 @@ public class CalificacionController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("isAuthenticated()") 
+    @PreAuthorize("isAuthenticated()")
     public void calificar(@Valid @RequestBody CalificacionRequest request, @AuthenticationPrincipal UsuarioAutenticado actor) {
         calificacionService.registrarCalificacion(request, actor);
     }
